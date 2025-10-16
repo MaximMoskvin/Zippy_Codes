@@ -1,0 +1,35 @@
+' Вставьте этот код в Модуль VBA (Alt+F11 → Insert → Module)
+' Макро скрывает фигуру-кнопку на текущем слайде и возвращает на доску с названием "board"
+
+Sub HideAndBack()
+    Dim sld As Slide
+    Dim shp As Shape
+    Dim boardName As String
+    boardName = "board"
+
+    Set sld = ActiveWindow.View.Slide
+    ' Скрываем фигуру, по которой кликнули, если есть выделение
+    On Error Resume Next
+    If Not ActiveWindow.Selection Is Nothing Then
+        If ActiveWindow.Selection.Type = ppSelectionShapes Then
+            For Each shp In ActiveWindow.Selection.ShapeRange
+                shp.Visible = msoFalse
+            Next shp
+        End If
+    End If
+    On Error GoTo 0
+
+    ' Переход на слайд с именем board
+    Dim s As Slide
+    For Each s In ActivePresentation.Slides
+        If s.Name = boardName Then
+            s.Select
+            Exit Sub
+        End If
+    Next s
+End Sub
+
+' Как использовать:
+' 1) Переименуйте первый слайд с доской в "board" (Слайд → Переименовать).
+' 2) На каждом слайде ответа назначьте действие у кнопки "Назад": Выполнить макрос → HideAndBack.
+' 3) Тогда по нажатию кнопка спрячется и произойдёт возврат на доску.
